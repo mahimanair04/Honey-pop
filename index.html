@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honey Pop · Packaging economics</title>
+<style>
+*{box-sizing:border-box}body{background:#faf6e9;color:#312412;margin:0;font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:4vw}header,section{padding:26px;border-radius:20px}header{background:#ffc348}small{font-weight:bold;letter-spacing:.12em;font-size:12px}h1,h2{font-family:Georgia;margin:10px 0;font-weight:500;line-height:1.1}h1{font-size:clamp(35px,5vw,58px)}h2{font-size:28px}article{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin:18px 0}section{background:white}section+section{background:#223e34;color:#fff9e5}label,summary{display:block;font-weight:600;margin-top:14px}input{width:100%;accent-color:#925000;display:block;margin:10px 0}output{float:right}button{background:#faedcf;border:0;padding:10px 14px;border-radius:20px;cursor:pointer;color:inherit;font-weight:bold;margin:6px 0}strong{display:block;font:48px Georgia;color:#ffd064;margin:8px 0}p{margin:10px 0}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 0;border-bottom:1px solid #ffffff38}td+td{text-align:right}summary{cursor:pointer}footer{font-size:14px} @media(max-width:700px){article{grid-template-columns:1fr}section,header{padding:19px}}
+</style>
+<main><header><small>HONEY POP &nbsp; / &nbsp; FROM HIVE TO HEART</small><h1>Can one tablespoon sell for ₹12?</h1>One tube holds one tablespoon. Test the original prices with an estimated 21 g fill.</header>
+<article><section><h2>Sales &amp; production</h2><form id="controls">
+<label>Share sold in ten-packs <output></output><input type="range" min="0" max="100" value="0" step="5"></label>
+<label>Tubes per week <output></output><input type="range" min="500" max="6000" value="3000" step="100"></label>
+<label>Estimated grams per spoon <output></output><input type="range" min="10" max="30" step=".1" value="21"></label>
+<label>Honey per kg <output></output><input type="range" min="100" max="800" step="5" value="265"></label>
+<label>Wrapper per tube <output></output><input type="range" min="0" max="8" step=".05" value="1.5"></label>
+<label>Single price <output></output><input type="range" min="5" max="40" step=".5" value="12"></label><label>Ten-pack price <output></output><input type="range" min="50" max="400" value="110"></label><label>Proposed amount for six women over four weeks (₹)<input type="range" min="0" max="100000" step="1000" value="64000"><output></output></label><label>Other participants · additional amount over four weeks (₹)<input id="extra" type="number" min="0" step="any" placeholder="Unknown" style="padding:10px;font:inherit"></label><p id="status"></p><button type="button" id="boxed">All ten-packs</button> <button type="reset">Reset</button></form>
+<p id="qty"></p><b id="floor"></b></section>
+<section aria-live="polite"><small>WRAPPER BUDGET / TUBE AFTER ALLOCATIONS</small><strong id="cap"></strong><p id="note"></p><table id="rows"></table><br><small>BALANCE AFTER MODELLED ALLOCATIONS</small><strong id="balance"></strong>Before unpriced costs. Assumes every tube sells.</section></article>
+<footer><b>Why the fill weight matters</b><p>The <a href="https://www.ars.usda.gov/is/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf">USDA food table, item 1004</a> estimates 21 g per tablespoon of plain honey. Weigh the actual contents for each variant. At 21 g, 15 kg fills 714 whole tubes before waste. The ₹265/kg starting price is a field-note assumption. ₹1.50 is the original plastic estimate. No seaweed quote is implied.</p>
+<details open><summary>Calculation and limits</summary><p>Divide revenue less all modelled costs except wrappers by total tubes to get the ceiling. The original prices are ₹12 alone and ₹110 per ten. Adjust both independently. Processing costs ₹10/kg. Allow ₹4 per ten tubes for cartons in either channel. Transport is held at ₹750/week, the initial target for six women at ₹64,000 (four × ₹12,000 and two × ₹8,000) and distribution at ₹20,000 per four weeks. Honey is counted separately. Reduce the target by any overlap with honey purchases. How participants share income remains open.</p>
+<p>Excludes wastage, retail margins, setup, tooling, testing, taxes and equipment. The ceiling leaves no reserve for these items. Source — Group 5 project slides 5, 9, 16–17. Portfolio scenario by Mahima Nair with AI assistance.</p></details></footer></main>
+<script>
+const el=id=>document.getElementById(id), sliders=[...document.querySelectorAll('input[type=range]')], money=n=>n.toLocaleString('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2});
+function model(b,w,g,h,p,s,t,u,a){
+const n=w*4,k=n*g/1000,r=n*((100-b)*s+b*t/10)/100,c=k*(h+10)+n*.4+23000+u+a;
+return {k,r,n,cost:(c+n*p)/n,cap:(r-c)/n,net:r-c-n*p}}
+function render(){
+const raw=el('extra').value,a=Number(raw);
+const known=raw!==''&&Number.isFinite(a)&&a>=0;
+el('status').textContent=known?'Includes an additional allocation of '+money(a)+'.':'Other participants’ allocations are still open and excluded.';
+const [b,w,g,h,p,s,t,u]=sliders.map(i=>+i.value),{k,r,n,cost,cap,net}=model(b,w,g,h,p,s,t,u,known?a:0);
+document.querySelectorAll('output').forEach((o,i)=>o.value=[b+'%',w,g+' g',money(h),money(p),money(s),money(t),money(u)][i]);
+el('floor').textContent='Minimum average revenue per tube at current costs '+money(Math.ceil(cost*100-1e-8)/100);el('qty').textContent=Number((w*g/1000).toFixed(3))+' kg required per week before filling losses.';
+el('cap').textContent=cap<0?'No room':money(cap);
+el('note').textContent=cap<0?'Even with free wrappers, the shortfall is '+money(-cap*n)+' over four weeks.':money(Math.abs(cap-p))+(cap>=p?' remaining per tube.':' over budget per tube.');
+el('rows').innerHTML=Object.entries({'Revenue':r,'Honey':k*h,'Processing':k*10,'Wrappers':n*p,'Cartons':n*.4,'Transport':3000,'Distribution':20000,'Before allocations':net+u+(known?a:0),'Target for six women':u,'Other participants':known?a:null}).map(([l,v])=>'<tr><td>'+l+'</td><td>'+(v===null?'Excluded':money(v))+'</td></tr>').join('');
+el('balance').textContent=money(net)}
+el('controls').oninput=render;el('controls').onreset=()=>setTimeout(render,0);el('boxed').onclick=()=>{sliders[0].value=100;render()};render()
+</script></html>
