@@ -3,7 +3,7 @@
 **Can a ₹12 tube cover one tablespoon of honey?**
 
 Oyoor and Mavelikkara, Kerala · September–October 2025 · MBA team project  
-Portfolio by Mahima Nair · Group 5, Batch B · Faculty mentor Dr. Avinash Shivdas
+Portfolio by Mahima Nair · Faculty mentor Dr. Avinash Shivdas
 
 ## Who makes Honey Pop possible?
 
